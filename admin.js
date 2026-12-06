@@ -22,7 +22,30 @@ loginForm.addEventListener("submit",async e=>{
   }finally{b.disabled=false}
 });
 loginForm.dataset.handlerReady="true";
-async function check(){try{const{data:{user:u},error:authError}=await db.auth.getUser();if(authError)throw authError;user=u;if(!u){show("loginPanel",true);show("deniedPanel",false);show("dashboard",false);show("logout",false);return}show("logout",true);const{data:p,error}=await db.from("profiles").select("role").eq("id",u.id).maybeSingle();if(error)throw Error("Login hua, lekin owner permission check nahi ho saka: "+error.message);if(p?.role!=="admin"){show("loginPanel",false);show("deniedPanel",true);show("dashboard",false);msg("deniedMessage","Is account ko Owner Admin permission nahi mili. Support: "+(p?.role||"profile not found"));return}show("loginPanel",false);show("deniedPanel",false);show("dashboard",true);await refreshAll()}catch(err){show("loginPanel",true);show("deniedPanel",false);show("dashboard",false);msg("loginMessage","Admin panel error: "+(err.message||String(err)))} }
+async function check(){
+  try{
+    const{data:{user:u},error:authError}=await db.auth.getUser();
+    if(authError)throw authError;
+    user=u;
+    if(!u){
+      show("loginPanel",true);show("deniedPanel",false);show("dashboard",false);show("logout",false);
+      return;
+    }
+    const{data:p,error}=await db.from("profiles").select("role").eq("id",u.id).maybeSingle();
+    if(error)throw Error("Login hua, lekin owner permission check nahi ho saka: "+error.message);
+    if(p?.role!=="admin"){
+      show("loginPanel",true);show("deniedPanel",false);show("dashboard",false);show("logout",false);
+      msg("loginMessage","Yeh account Owner Admin nahi hai. Owner email se login karein.");
+      return;
+    }
+    show("logout",true);
+    await refreshAll();
+    show("deniedPanel",false);show("loginPanel",false);show("dashboard",true);
+  }catch(err){
+    show("loginPanel",true);show("deniedPanel",false);show("dashboard",false);show("logout",false);
+    msg("loginMessage","Admin panel error: "+(err.message||String(err)));
+  }
+}
 async function refreshAll(){await Promise.all([loadCategories(),loadProducts(),loadDeals(),loadGames(),loadOrders(),loadUsers(),loadSettings()])}
 async function loadCategories(){const{data,error}=await db.from("categories").select("id,name,description,is_active,sort_order").order("sort_order");if(error){$("categoryList").textContent=error.message;return}const active=(data||[]).filter(x=>x.is_active);$("pCategory").innerHTML='<option value="">No category</option>'+active.map(x=>'<option value="'+x.id+'">'+esc(x.name)+'</option>').join("");$("categoryList").innerHTML=(data||[]).map(x=>'<div class="admin-row"><div><b>'+esc(x.name)+'</b><small>'+(x.is_active?"Active":"Hidden")+' · '+esc(x.description||"")+'</small></div><div class="row-actions"><button class="ghost" data-cat-edit="'+x.id+'">Edit</button><button class="ghost" data-cat-toggle="'+x.id+'" data-active="'+(!x.is_active)+'">'+(x.is_active?"Hide":"Activate")+'</button></div></div>').join("")||'<p class="muted">No categories yet.</p>'}
 async function loadProducts(){const{data,error}=await db.from("products").select("id,title,short_description,description,price,currency,status,is_featured,category_id,created_at").order("created_at",{ascending:false});if(error){$("productList").textContent=error.message;return}const rows=data||[];$("productCount").textContent=rows.length;$("productList").innerHTML=rows.map(p=>'<div class="admin-row"><div><b>'+esc(p.title)+'</b><small>'+esc(p.currency)+' '+Number(p.price).toFixed(2)+' · '+esc(p.status)+(p.is_featured?" · Featured":"")+'</small></div><div class="row-actions"><button class="ghost" data-product-edit="'+p.id+'">Edit</button><button class="ghost" data-product-feature="'+p.id+'" data-feature="'+(!p.is_featured)+'">'+(p.is_featured?"Unfeature":"Feature")+'</button><button class="ghost" data-product-status="'+p.id+'" data-status="'+(p.status==="published"?"draft":"published")+'">'+(p.status==="published"?"Unpublish":"Publish")+'</button><button class="danger" data-product-delete="'+p.id+'">Delete</button></div></div>').join("")||'<p class="muted">No products yet.</p>'}
