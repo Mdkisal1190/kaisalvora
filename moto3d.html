@@ -70,8 +70,41 @@ for(let x of [-6,6]){let edge=box(scene,.18,.08,240,white,x,.05,-55);edge.positi
 for(let x of [-2,2])for(let i=0;i<22;i++){let m=box(scene,.09,.025,3,white,x,.035,-i*10);roadMarks.push(m)}
 for(let side of [-1,1])for(let i=0;i<16;i++){let z=-i*15-8,x=side*(10+Math.random()*22),h=7+Math.random()*26,w=3+Math.random()*5;let b=box(scene,w,h,w,mat(i%3?'#344654':'#4c5964',.15,.85),x,h/2,z);buildings.push(b);if(i%3===0){for(let yy=2;yy<h-1;yy+=3)for(let xx=-w/2+.7;xx<w/2-.3;xx+=1.5)box(scene,.5,.8,.04,mat('#d3b477',.2,.4),x+xx,yy,z-w/2-.03)}}
 for(let i=0;i<8;i++){let z=-i*27-8;for(let side of [-1,1]){let pole=box(scene,.13,5,.13,chrome,side*7,2.5,z);tube(scene,[side*7,4.8,z],[side*5.8,4.8,z],.07,chrome);let lamp=new THREE.Mesh(new THREE.BoxGeometry(.6,.12,.4),glow);lamp.position.set(side*5.8,4.7,z);scene.add(lamp);lights.push(lamp)}}
-bike=buildBike();for(let i=0;i<4;i++)spawnTraffic(-35-i*38);window.addEventListener('resize',resize)}
-function spawnTraffic(z=-100){let group=new THREE.Group(),color=['#d8e1e6','#ba3438','#345a79','#b6a17c'][Math.floor(Math.random()*4)],body=mat(color,.5,.3),windowMat=mat('#253d4b',.4,.15),tire= new THREE.MeshStandardMaterial({color:'#090c10',roughness:.95});box(group,1.65,.62,3.1,body,0,.78,0);box(group,1.38,.68,1.45,windowMat,0,1.37,-.2);for(let x of [-.67,.67])for(let zz of [-1,1]){let wh=new THREE.Mesh(new THREE.CylinderGeometry(.34,.34,.18,16),tire);wh.rotation.z=Math.PI/2;wh.position.set(x,.38,zz);group.add(wh)}for(let x of [-.48,.48]){box(group,.28,.18,.05,glow,x,.86,-1.57);box(group,.25,.16,.05,tailGlow,x,.86,1.57)}group.position.set(laneX[Math.floor(Math.random()*3)],0,z);scene.add(group);traffic.push({mesh:group,lane:laneX.indexOf(group.position.x),passed:false})}
+for(let i=0;i<12;i++)spawnPedestrian(-i*18-8);bike=buildBike();for(let i=0;i<4;i++)spawnTraffic(-35-i*38);window.addEventListener('resize',resize)}
+function spawnTraffic(z=-100){
+ let group=new THREE.Group(),r=Math.random(),type=r>.82?'bus':r>.64?'truck':'car';
+ let W=type==='car'?1.72:2.25,D=type==='bus'?5.6:type==='truck'?5.0:3.55;
+ let paint=mat((['#e5e8e8','#b52d35','#315c82','#d1b98b','#275d4b'][Math.floor(Math.random()*5)]),.42,.3);
+ let win=mat('#1b303c',.48,.16),tyre=mat('#080b0e',.08,.9),rim=mat('#aeb9be',.85,.2);
+ let lamp=new THREE.MeshBasicMaterial({color:'#ff2525'}),plate=mat('#e8e8df',.1,.6);
+ box(group,W,.2,D,black,0,.43,0);
+ box(group,W,.85,D*.86,paint,0,.91,0);
+ box(group,W*.78,.55,.06,win,0,1.36,D*.44);
+ for(let side of [-1,1]){
+  let count=type==='bus'?7:type==='truck'?2:3;
+  for(let j=0;j<count;j++){let z=-D*.32+j*(D*.64/Math.max(1,count-1));box(group,.045,.42,type==='bus'?.52:.62,win,side*(W/2+.015),1.25,z)}
+  box(group,.07,.42,D*.7,black,side*(W/2+.03),.78,0);
+ }
+ if(type==='bus'){box(group,W*.94,.82,D*.82,paint,0,1.95,-.08);box(group,W*.78,.42,.06,win,0,2.05,D*.35)}
+ if(type==='truck'){box(group,W*.94,1.05,D*.55,mat('#536b57',0,.9),0,1.95,-D*.12);box(group,W*.96,.12,D*.58,mat('#c3ad7b',0,.8),0,2.52,-D*.12)}
+ box(group,W*.94,.18,.14,rim,0,.48,D*.5);
+ for(let x of [-W*.39,W*.39]){
+  box(group,.23,.34,.08,lamp,x,.91,D*.49);box(group,.42,.15,.035,plate,0,.68,D*.535);
+  for(let zz of [-D*.34,D*.34]){
+   let wh=new THREE.Mesh(new THREE.CylinderGeometry(type==='bus'?.42:.34,type==='bus'?.42:.34,.2,22),tyre);wh.rotation.z=Math.PI/2;wh.position.set(x,.38,zz);group.add(wh);
+   let hub=new THREE.Mesh(new THREE.CylinderGeometry(.16,.16,.215,18),rim);hub.rotation.z=Math.PI/2;hub.position.set(x*1.015,.38,zz);group.add(hub);
+  }
+ }
+ group.position.set(laneX[Math.floor(Math.random()*3)],0,z);scene.add(group);traffic.push({mesh:group,lane:laneX.indexOf(group.position.x),passed:false});
+}
+function spawnPedestrian(z=-80){
+ let g=new THREE.Group(),shirt=mat(['#315b85','#9b4939','#d2c9ae','#334d42'][Math.floor(Math.random()*4)],0,.82),trousers=mat('#252a2e',0,.9),skinMat=mat('#95694e',0,.85);
+ let torso=new THREE.Mesh(new THREE.CapsuleGeometry(.17,.46,4,8),shirt);torso.position.y=1.1;g.add(torso);
+ let head=new THREE.Mesh(new THREE.SphereGeometry(.145,12,10),skinMat);head.position.y=1.51;g.add(head);
+ let legs=[];
+ for(let side of [-1,1]){let leg=new THREE.Mesh(new THREE.CapsuleGeometry(.07,.4,3,7),trousers);leg.position.set(side*.1,.43,0);g.add(leg);legs.push(leg);let arm=new THREE.Mesh(new THREE.CapsuleGeometry(.05,.34,3,7),shirt);arm.position.set(side*.22,1.1,0);arm.rotation.z=side*.25;g.add(arm)}
+ g.position.set((Math.random()<.5?-1:1)*(7.25+Math.random()*.45),0,z);scene.add(g);pedestrians.push({mesh:g,legs,phase:Math.random()*6.28});
+}
 function spawnCredit(z=-90){let m=new THREE.Mesh(new THREE.TorusGeometry(.42,.12,10,24),new THREE.MeshStandardMaterial({color:'#ffc85c',metalness:.85,roughness:.2,emissive:'#7b470b',emissiveIntensity:.5}));m.position.set(laneX[Math.floor(Math.random()*3)],1.35,z);scene.add(m);credits.push(m)}
 function resize(){if(!camera||!renderer)return;camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)}
 function show(id){['menu','tutorial','game','result'].forEach(k=>$(k).classList.toggle('hidden',k!==id))}
@@ -81,6 +114,7 @@ function move(dir){if(!running||paused||ended)return;targetLane=Math.max(0,Math.
 function end(win){if(ended)return;ended=true;running=false;cancelAnimationFrame(raf);if(win){saved.level=Math.max(saved.level,level+1);saved.best=Math.max(saved.best,score);save();$('resultTag').textContent='STAGE CLEARED';$('resultTitle').textContent='RIDE COMPLETE';$('resultText').textContent='You cleared stage '+level+'. The next stage is now unlocked.';$('nextStage').textContent=saved.level;$('resultActions').replaceChildren();let next=document.createElement('button');next.className='primary';next.textContent='NEXT STAGE';next.onclick=()=>{level=saved.level;begin()};let list=document.createElement('a');list.className='secondary backlink';list.href='games.html';list.textContent='GAME LIST';$('resultActions').append(next,list)}else{$('resultTag').textContent='RIDE OVER';$('resultTitle').textContent='BIKE DAMAGED';$('resultText').textContent='Traffic collision. Stage '+level+' remains locked. Improve your timing and try again.';$('nextStage').textContent=level;$('resultActions').replaceChildren();let retry=document.createElement('button');retry.className='primary';retry.textContent='RETRY SAME STAGE';retry.onclick=begin;let list=document.createElement('a');list.className='secondary backlink';list.href='games.html';list.textContent='GAME LIST';$('resultActions').append(retry,list)}$('finalScore').textContent=score;show('result')}
 function tick(){if(!running)return;raf=requestAnimationFrame(tick);let dt=Math.min(clock.getDelta(),.045);if(paused)return;let boost=boostTime>0;boostTime=Math.max(0,boostTime-dt);boostCooldown=Math.max(0,boostCooldown-dt);speed=27+Math.min(level*1.05,17)+(boost?38:0);$('speed').textContent=Math.round(speed*3.6);$("boost").classList.toggle("active",boost);$("boost").textContent=boost?"BOOST ON":(boostCooldown>0?"RECHARGE":"BOOST");$("boostFill").style.transform="scaleX("+Math.max(0,1-boostCooldown/4)+")";distance+=speed*dt;score=Math.floor(distance*1.25)+bonusScore;bike.position.x=THREE.MathUtils.damp(bike.position.x,laneX[targetLane],8,dt);bike.rotation.z=THREE.MathUtils.damp(bike.rotation.z,-(laneX[targetLane]-bike.position.x)*.1,6,dt);bike.rotation.x=Math.sin(performance.now()*.004)*.012;bike.userData.wheels.forEach(w=>w.rotation.x-=speed*dt*1.3);
 roadOffset+=speed*dt;roadMarks.forEach(m=>{m.position.z+=speed*dt;if(m.position.z>8)m.position.z-=220});buildings.forEach(b=>{b.position.z+=speed*dt*.45;if(b.position.z>25)b.position.z-=240});lights.forEach(l=>{l.position.z+=speed*dt;if(l.position.z>10)l.position.z-=216});
+pedestrians.forEach(p=>{p.mesh.position.z+=speed*dt*.42;p.phase+=dt*8;p.legs.forEach((leg,i)=>leg.rotation.x=Math.sin(p.phase+i*Math.PI)*.55);if(p.mesh.position.z>15)p.mesh.position.z=-210-Math.random()*30});
 spawnClock+=dt;if(spawnClock>Math.max(.65,1.5-level*.035)){spawnClock=0;spawnTraffic(-130);if(Math.random()<.72)spawnCredit(-100)}
 for(let i=traffic.length-1;i>=0;i--){let o=traffic[i];o.mesh.position.z+=speed*dt*.9;if(!o.passed&&o.mesh.position.z>bike.position.z+3){o.passed=true;bonusScore+=80}if(Math.abs(o.mesh.position.z-bike.position.z)<2.8&&Math.abs(o.mesh.position.x-bike.position.x)<1.18){end(false);return}if(o.mesh.position.z>18){scene.remove(o.mesh);traffic.splice(i,1)}}
 for(let i=credits.length-1;i>=0;i--){let c=credits[i];c.position.z+=speed*dt;c.rotation.y+=dt*2.5;if(Math.abs(c.position.z-bike.position.z)<2&&Math.abs(c.position.x-bike.position.x)<1.3){bonusScore+=150;scene.remove(c);credits.splice(i,1);toast('CREDIT +150')}else if(c.position.z>18){scene.remove(c);credits.splice(i,1)}}
