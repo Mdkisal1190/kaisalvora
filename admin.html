@@ -15,6 +15,16 @@
     if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",showError);else showError();
   }
 })();
+</script><script>
+document.addEventListener("submit",function(e){
+  if(e.target&&e.target.id==="loginForm"){
+    e.preventDefault();
+    if(!e.target.dataset.handlerReady){
+      const m=document.getElementById("loginMessage");
+      if(m)m.textContent="Login script abhi load nahi hua. Internet connection check karke page refresh karein.";
+    }
+  }
+},true);
 </script></head>
 <body><header class="top"><a class="brand" href="index.html"><img class="brand-photo" src="profile.jpg" alt=""><span>KAISALVORA<small>Owner control center</small></span></a><nav><a href="index.html">Website</a><a href="account.html">My account</a></nav><div class="actions"><button id="logout" class="ghost hidden">Logout</button></div></header>
 <main class="admin-wrap"><section class="admin-intro"><div class="eyebrow">PRIVATE · OWNER ONLY</div><h1>Control Center</h1><p>Manage the KAISALVORA website from one place. Changes are saved to your database.</p></section>
