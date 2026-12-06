@@ -1,4 +1,4 @@
-const URL="https://sdwukvpgblwlnwhbibic.supabase.co",KEY="sb_publishable_H6WRi8GE67MLbnYFCCtYA_UESFF6zs",db=window.supabase.createClient(URL,KEY),$=id=>document.getElementById(id);let user=null;
+const SUPABASE_URL="https://sdwukvpgblwlnwhbibic.supabase.co",KEY="sb_publishable_H6WRi8GE67MLbnYFCCtYA_UESFF6zs",db=window.supabase.createClient(SUPABASE_URL,KEY),$=id=>document.getElementById(id);let user=null;
 const msg=(id,t)=>$(id).textContent=t,esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])),slug=s=>s.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,70)||"item";
 function show(id,on){$(id).classList.toggle("hidden",!on)}
 // Attach the login handler immediately so later dashboard setup cannot block sign-in.
