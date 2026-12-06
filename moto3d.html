@@ -44,7 +44,7 @@ for(let x of [-1,1]){tube(root,[x*.28,1.7,-.75],[x*.55,2.35,-1.05],.025,chrome);
 cyl(root,.11,.14,1.05,chrome,.37,.83,.72,Math.PI/2);cyl(root,.16,.16,.15,black,.37,.83,.18,Math.PI/2);
 box(root,.17,.12,.1,glow,0,1.62,-1.39);box(root,.2,.12,.08,tailGlow,0,1.72,1.65);
 // Keep the rider as a separate group while the placeholder bike is replaced by a textured model.
-let riderGroup=new THREE.Group();riderGroup.add(riderGroup);
+let riderGroup=new THREE.Group();root.add(riderGroup);
 // Seated rider: helmet, jacket, riding trousers, gloves and boots
 const riderJacket=mat('#172b43',.18,.62),pants=mat('#111820',.08,.8),boots=mat('#090d12',.25,.6),skin=mat('#9b694e',0,.8),helmetMat=mat('#101820',.72,.18),visor=new THREE.MeshPhysicalMaterial({color:'#5e9aaa',metalness:.65,roughness:.12,transparent:true,opacity:.82});
 let pelvis=new THREE.Mesh(new THREE.SphereGeometry(.32,20,16),pants);pelvis.scale.set(1,.72,1.15);pelvis.position.set(0,1.91,.55);riderGroup.add(pelvis);
