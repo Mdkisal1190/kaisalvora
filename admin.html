@@ -46,10 +46,10 @@
   (async function(){
     try{
       if(message)message.textContent="Login system loading…";
-      try{await load("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js");}
-      catch(first){await load("https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js");}
+      try{await load("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2");}
+      catch(first){await load("https://unpkg.com/@supabase/supabase-js@2");}
       if(!window.supabase||typeof window.supabase.createClient!=="function")throw new Error("Supabase browser library loaded without createClient().");
-      await load("admin.js?v=20261206-diagnostic2");
+      await load("admin.js?v=20261206-officialcdn1");
       if(!form.dataset.handlerReady)throw new Error(window.__lastAdminError||"admin.js loaded but did not attach the login handler.");
       if(message)message.textContent="";
       if(button)button.disabled=false;
