@@ -197,4 +197,4 @@ if(key==="harbor")text("STEER TO THE DOCK",360,445,16);if(key==="orbital")text("
 window.addEventListener("keydown",e=>{let map={ArrowLeft:"left",ArrowRight:"right",ArrowUp:"up",ArrowDown:"down"," ":"action"};if(map[e.key]){e.preventDefault();step(map[e.key])}});
 $("back").onclick=back;grid.onclick=e=>{let b=e.target.closest("[data-game]");if(b){if(b.dataset.game==="moto"){location.href="moto3d.html";return}launch(b.dataset.game)}};
 document.addEventListener("fullscreenchange",()=>{if(!document.fullscreenElement&& !stage.classList.contains("hidden"))stage.classList.add("fullscreen-active")});
-})();</script><!-- Neon Moto Rush 3D rider and wheel update --></body></html>
+})();</script><!-- Neon Moto Rush 3D rider and wheel update --><!-- Boost and score update trigger -->\n</body></html>
