@@ -10,7 +10,8 @@ window.__adminReady=(async function(){
     try { await load("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"); }
     catch(e) { await load("https://unpkg.com/@supabase/supabase-js@2"); }
     if(!window.supabase||typeof window.supabase.createClient!=="function") throw new Error("Supabase library did not initialize.");
-    await load("admin.js?v=20261206-readywait2");
+    if(document.readyState==="loading") await new Promise(resolve=>document.addEventListener("DOMContentLoaded",resolve,{once:true}));
+    await load("admin.js?v=20261206-domready1");
     if(!document.getElementById("loginForm").dataset.handlerReady) throw new Error("Admin login handler did not initialize.");
   } catch(e) {
     const m=document.getElementById("loginMessage");
