@@ -25,7 +25,7 @@ const asphalt=mat('#252d35',.15,.88),white=mat('#e8edf0',.1,.5),rubber=mat('#080
 function box(parent,w,h,d,material,x,y,z){let m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(x,y,z);parent.add(m);return m}
 function cyl(parent,r1,r2,len,material,x,y,z,rx=0,rz=Math.PI/2){let m=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,len,20),material);m.position.set(x,y,z);m.rotation.x=rx;m.rotation.z=rz;parent.add(m);return m}
 function tube(parent,a,b,r,material){let A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),v=B.clone().sub(A);let m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,v.length(),12),material);m.position.copy(A.add(B).multiplyScalar(.5));m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),v.normalize());parent.add(m);return m}
-function wheel(parent,z){let g=new THREE.Group();g.position.set(0,.65,z);parent.add(g);let tire=new THREE.Mesh(new THREE.TorusGeometry(.55,.13,12,32),rubber);g.add(tire);let rim=new THREE.Mesh(new THREE.TorusGeometry(.37,.035,8,28),chrome);g.add(rim);cyl(g,.12,.12,.12,chrome,0,0,0,Math.PI/2);for(let i=0;i<10;i++){let a=i*Math.PI/5;tube(g,[Math.cos(a)*.1,Math.sin(a)*.1,0],[Math.cos(a)*.36,Math.sin(a)*.36,0],.018,chrome)}return g}
+function wheel(parent,z){let g=new THREE.Group();g.position.set(0,.65,z);g.rotation.y=Math.PI/2;parent.add(g);let tire=new THREE.Mesh(new THREE.TorusGeometry(.55,.13,12,32),rubber);g.add(tire);let rim=new THREE.Mesh(new THREE.TorusGeometry(.37,.035,8,28),chrome);g.add(rim);cyl(g,.12,.12,.12,chrome,0,0,0,0,Math.PI/2);for(let i=0;i<10;i++){let a=i*Math.PI/5;tube(g,[Math.cos(a)*.1,Math.sin(a)*.1,0],[Math.cos(a)*.36,Math.sin(a)*.36,0],.018,chrome)}return g}
 function buildBike(){let root=new THREE.Group();scene.add(root);root.position.set(0,0,4);
 let front=wheel(root,-1.35),rear=wheel(root,1.25);root.userData.wheels=[front,rear];
 tube(root,[0,.75,1.05],[0,1.28,-.45],.075,chrome);tube(root,[0,.75,1.05],[0,1.05,-.75],.07,black);tube(root,[0,1.05,-.75],[0,1.28,-.45],.08,chrome);tube(root,[0,1.28,-.45],[0,1.18,1.15],.06,black);
@@ -42,6 +42,24 @@ for(let x of [-.52,.52]){tube(root,[x*.65,1.1,-1.1],[x*.85,2.0,-1.2],.045,chrome
 for(let x of [-1,1]){tube(root,[x*.28,1.7,-.75],[x*.55,2.35,-1.05],.025,chrome);let mirror=new THREE.Mesh(new THREE.SphereGeometry(.11,16,10),black);mirror.scale.set(1,.55,.45);mirror.position.set(x*.55,2.36,-1.05);root.add(mirror);tube(root,[x*.35,.82,.65],[x*.65,.78,1.25],.045,chrome)}
 cyl(root,.11,.14,1.05,chrome,.37,.83,.72,Math.PI/2);cyl(root,.16,.16,.15,black,.37,.83,.18,Math.PI/2);
 box(root,.17,.12,.1,glow,0,1.62,-1.39);box(root,.2,.12,.08,tailGlow,0,1.72,1.65);
+// Seated rider: helmet, jacket, riding trousers, gloves and boots
+const riderJacket=mat('#172b43',.18,.62),pants=mat('#111820',.08,.8),boots=mat('#090d12',.25,.6),skin=mat('#9b694e',0,.8),helmetMat=mat('#101820',.72,.18),visor=new THREE.MeshPhysicalMaterial({color:'#5e9aaa',metalness:.65,roughness:.12,transparent:true,opacity:.82});
+let pelvis=new THREE.Mesh(new THREE.SphereGeometry(.32,20,16),pants);pelvis.scale.set(1,.72,1.15);pelvis.position.set(0,1.91,.55);root.add(pelvis);
+let torso=new THREE.Mesh(new THREE.SphereGeometry(1,24,18),riderJacket);torso.scale.set(.39,.58,.32);torso.position.set(0,2.32,-.02);torso.rotation.x=-.42;root.add(torso);
+let neck=new THREE.Mesh(new THREE.CylinderGeometry(.12,.14,.2,16),skin);neck.position.set(0,2.72,-.34);root.add(neck);
+let head=new THREE.Mesh(new THREE.SphereGeometry(.29,24,18),helmetMat);head.scale.set(1,1.08,1.08);head.position.set(0,2.98,-.42);root.add(head);
+let visorMesh=new THREE.Mesh(new THREE.SphereGeometry(.235,20,14),visor);visorMesh.scale.set(1,.58,.42);visorMesh.position.set(0,3.0,-.64);root.add(visorMesh);
+for(let side of [-1,1]){
+ const x=side;
+ // Arms reach forward to the handlebars
+ tube(root,[x*.31,2.57,-.18],[x*.43,2.34,-.62],.115,riderJacket);
+ tube(root,[x*.43,2.34,-.62],[x*.48,2.02,-1.13],.085,riderJacket);
+ let glove=new THREE.Mesh(new THREE.SphereGeometry(.105,14,12),black);glove.position.set(x*.48,2.0,-1.16);root.add(glove);
+ // Bent legs grip the tank and rest on the foot pegs
+ tube(root,[x*.22,1.92,.52],[x*.39,1.42,.24],.15,pants);
+ tube(root,[x*.39,1.42,.24],[x*.32,.91,.58],.105,pants);
+ let boot=new THREE.Mesh(new THREE.BoxGeometry(.2,.16,.38),boots);boot.position.set(x*.32,.84,.42);boot.rotation.x=-.12;root.add(boot);
+}
 return root}
 function makeWorld(){scene=new THREE.Scene();scene.background=new THREE.Color('#8295a5');scene.fog=new THREE.Fog('#8295a5',35,145);camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,250);camera.position.set(0,6.1,13.5);camera.lookAt(0,1.2,-8);
 renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;$('game').prepend(renderer.domElement);
