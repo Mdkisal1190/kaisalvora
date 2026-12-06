@@ -1,4 +1,4 @@
-const SUPABASE_URL="https://sdwukvpgblwlnwhbibic.supabase.co";const SUPABASE_ANON_KEY="sb_publishable_H6WRi8GE67MLbnYFCCtYA_UESFF6zs";const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);const $=id=>document.getElementById(id);let mode="login",currentUser=null;const modal=$("authModal");
+const SUPABASE_URL="https://sdwukvpgblwlnwhbibic.supabase.co";const SUPABASE_ANON_KEY="sb_publishable_H6WRi8GEb67MLbnYFCCtYA_UESFF6zs";const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);const $=id=>document.getElementById(id);let mode="login",currentUser=null;const modal=$("authModal");
 function toast(m){const e=$("toast");e.textContent=m;e.classList.remove("hidden");setTimeout(()=>e.classList.add("hidden"),3200)}
 function openAuth(m){mode=m;updateMode();$("authMessage").textContent="";modal.classList.remove("hidden")}
 function updateMode(){const s=mode==="signup";$("authTitle").textContent=s?"Create account":"Login";$("authSubmit").textContent=s?"Create account":"Login";$("nameWrap").classList.toggle("hidden",!s);$("switchText").textContent=s?"Already have an account?":"New here?";$("switchMode").textContent=s?"Login":"Create an account"}
