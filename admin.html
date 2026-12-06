@@ -29,7 +29,7 @@
     const {createClient}=await import("https://esm.sh/@supabase/supabase-js@2");
     if(typeof createClient!=="function")throw new Error("Supabase createClient export was not found.");
     window.supabase={createClient};
-    await import("./admin.js?v=20261206-livekey1");
+    await import("./admin.js?v=20261206-filetools1");
     if(!form.dataset.handlerReady)throw new Error("Admin module ran, but the login handler was not attached.");
     if(message)message.textContent="";
     if(button)button.disabled=false;
