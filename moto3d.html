@@ -63,7 +63,7 @@ for(let side of [-1,1]){
  tube(riderGroup,[x*.39,1.42,.24],[x*.32,.91,.58],.105,pants);
  let boot=new THREE.Mesh(new THREE.BoxGeometry(.2,.16,.38),boots);boot.position.set(x*.32,.84,.42);boot.rotation.x=-.12;riderGroup.add(boot);
 }
-root.userData.riderGroup=riderGroup;root.children.forEach(ch=>{if(ch!==riderGroup)ch.visible=false});riderGroup.scale.setScalar(.5);riderGroup.position.y=.2;return root}
+root.userData.riderGroup=riderGroup;root.children.forEach(ch=>{if(ch!==riderGroup)ch.visible=false});riderGroup.scale.setScalar(.5);riderGroup.position.y=.2;riderGroup.rotation.y=Math.PI;return root}
 
 // High-detail CC0 vehicle assets. If the external asset host is unavailable, the
 // original local fallback models remain available so the game still starts.
