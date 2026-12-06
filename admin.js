@@ -1,6 +1,27 @@
 const URL="https://sdwukvpgblwlnwhbibic.supabase.co",KEY="sb_publishable_H6WRi8GE67MLbnYFCCtYA_UESFF6zs",db=window.supabase.createClient(URL,KEY),$=id=>document.getElementById(id);let user=null;
 const msg=(id,t)=>$(id).textContent=t,esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])),slug=s=>s.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,70)||"item";
 function show(id,on){$(id).classList.toggle("hidden",!on)}
+// Attach the login handler immediately so later dashboard setup cannot block sign-in.
+const loginForm=$("loginForm");
+if(!loginForm)throw new Error("Owner login form is missing from admin.html");
+loginForm.addEventListener("submit",async e=>{
+  e.preventDefault();
+  const b=$("loginButton");
+  b.disabled=true;
+  msg("loginMessage","Signing in…");
+  try{
+    const email=$("email").value.trim(),password=$("password").value;
+    if(!email||!password)throw Error("Email aur password dono bharo.");
+    const{data,error}=await db.auth.signInWithPassword({email,password});
+    if(error)throw error;
+    if(!data.session)throw Error("Login session create nahi hua. Dobara try karo.");
+    await check();
+  }catch(err){
+    show("loginPanel",true);show("deniedPanel",false);show("dashboard",false);
+    msg("loginMessage","Login failed: "+(err.message||"Please try again."));
+  }finally{b.disabled=false}
+});
+loginForm.dataset.handlerReady="true";
 async function check(){try{const{data:{user:u},error:authError}=await db.auth.getUser();if(authError)throw authError;user=u;if(!u){show("loginPanel",true);show("deniedPanel",false);show("dashboard",false);show("logout",false);return}show("logout",true);const{data:p,error}=await db.from("profiles").select("role").eq("id",u.id).maybeSingle();if(error)throw Error("Login hua, lekin owner permission check nahi ho saka: "+error.message);if(p?.role!=="admin"){show("loginPanel",false);show("deniedPanel",true);show("dashboard",false);msg("deniedMessage","Is account ko Owner Admin permission nahi mili. Support: "+(p?.role||"profile not found"));return}show("loginPanel",false);show("deniedPanel",false);show("dashboard",true);await refreshAll()}catch(err){show("loginPanel",true);show("deniedPanel",false);show("dashboard",false);msg("loginMessage","Admin panel error: "+(err.message||String(err)))} }
 async function refreshAll(){await Promise.all([loadCategories(),loadProducts(),loadDeals(),loadGames(),loadOrders(),loadUsers(),loadSettings()])}
 async function loadCategories(){const{data,error}=await db.from("categories").select("id,name,description,is_active,sort_order").order("sort_order");if(error){$("categoryList").textContent=error.message;return}const active=(data||[]).filter(x=>x.is_active);$("pCategory").innerHTML='<option value="">No category</option>'+active.map(x=>'<option value="'+x.id+'">'+esc(x.name)+'</option>').join("");$("categoryList").innerHTML=(data||[]).map(x=>'<div class="admin-row"><div><b>'+esc(x.name)+'</b><small>'+(x.is_active?"Active":"Hidden")+' · '+esc(x.description||"")+'</small></div><div class="row-actions"><button class="ghost" data-cat-edit="'+x.id+'">Edit</button><button class="ghost" data-cat-toggle="'+x.id+'" data-active="'+(!x.is_active)+'">'+(x.is_active?"Hide":"Activate")+'</button></div></div>').join("")||'<p class="muted">No categories yet.</p>'}
@@ -11,8 +32,7 @@ async function loadOrders(){const{data,error}=await db.from("orders").select("id
 async function loadUsers(){const{data,error}=await db.from("profiles").select("id,display_name,role,created_at").order("created_at",{ascending:false}).limit(200);if(error){$("userList").textContent=error.message;return}const rows=data||[];$("userCount").textContent=rows.length;$("userList").innerHTML=rows.map(p=>'<div class="admin-row"><div><b>'+esc(p.display_name||"New account")+'</b><small>'+esc(p.id)+' · '+esc(p.role)+' · '+new Date(p.created_at).toLocaleDateString()+'</small></div><span class="muted">Read only</span></div>').join("")||'<p class="muted">No accounts yet.</p>'}
 const settingIds={sEyebrow:"eyebrow",sHeadline:"headline",sDescription:"description",sNote:"hero_note",sMarketTitle:"marketplace_title",sMarketDescription:"marketplace_description",sGamingTitle:"gaming_title",sGamingDescription:"gaming_description",sDealsTitle:"deals_title",sDealsDescription:"deals_description",sAnnouncement:"announcement"};
 async function loadSettings(){const{data,error}=await db.from("site_settings").select("setting_value").eq("setting_key","homepage").maybeSingle();if(error){msg("settingsMessage",error.message);return}const v=data?.setting_value||{};for(const[id,key]of Object.entries(settingIds))$(id).value=v[key]||""}
-$("loginForm").onsubmit=async e=>{e.preventDefault();const b=$("loginButton");b.disabled=true;msg("loginMessage","Signing in…");try{const email=$("email").value.trim(),password=$("password").value;if(!email||!password)throw Error("Email aur password dono bharo.");const{data,error}=await db.auth.signInWithPassword({email,password});if(error)throw error;if(!data.session)throw Error("Login session create nahi hua. Dobara try karo.");await check()}catch(err){show("loginPanel",true);show("deniedPanel",false);show("dashboard",false);msg("loginMessage","Login failed: "+(err.message||"Please try again."))}finally{b.disabled=false}};
-$("loginForm").dataset.handlerReady="true";
+
 $("logout").onclick=$("signOutDenied").onclick=async()=>{await db.auth.signOut();await check()};
 document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===b));["overview","products","categories","deals","games","orders","users","settings"].forEach(x=>show(x+"Tab",b.dataset.tab===x))});
 $("productForm").onsubmit=async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;msg("productMessage","Saving product and uploading file…");try{const file=$("pFile").files[0];if(!file)throw Error("Choose the digital product file.");const title=$("pTitle").value.trim(),id=crypto.randomUUID(),base=user.id+"/"+id;let coverPath=null,filePath=base+"/"+file.name.replace(/[^a-zA-Z0-9._-]/g,"_");const cover=$("pCover").files[0];if(cover){coverPath=user.id+"/covers/"+id+"-"+cover.name.replace(/[^a-zA-Z0-9._-]/g,"_");const up=await db.storage.from("kaisalvora-media").upload(coverPath,cover,{contentType:cover.type,upsert:false});if(up.error)throw up.error}const{error:pe}=await db.from("products").insert({id,owner_id:user.id,category_id:$("pCategory").value||null,title,slug:slug(title)+"-"+id.slice(0,6),short_description:$("pShort").value.trim(),description:$("pDescription").value.trim(),price:Number($("pPrice").value),currency:"BDT",cover_image_path:coverPath,status:$("pPublish").checked?"published":"draft",published_at:$("pPublish").checked?new Date().toISOString():null});if(pe)throw pe;const upf=await db.storage.from("kaisalvora-products").upload(filePath,file,{contentType:file.type||"application/octet-stream",upsert:false});if(upf.error){await db.from("products").delete().eq("id",id);throw upf.error}const{error:fe}=await db.from("product_files").insert({product_id:id,storage_path:filePath,file_name:file.name,file_size_bytes:file.size,mime_type:file.type||null});if(fe)throw fe;msg("productMessage","Product saved successfully.");$("productForm").reset();await Promise.all([loadProducts(),loadCategories()])}catch(err){msg("productMessage",err.message||"Could not save product.")}finally{b.disabled=false}};
