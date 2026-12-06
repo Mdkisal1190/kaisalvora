@@ -23,7 +23,7 @@
     try {
       const client = window.supabase.createClient(
         "https://sdwukvpgblwlnwhbibic.supabase.co",
-        "sb_publishable_H6WRi8GE67MLbnYFCCtYA_UESFF6zs",
+        "sb_publishable_H6WRi8GEb67MLbnYFCCtYA_UESFF6zs",
         { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } }
       );
       const { data, error } = await client.auth.signInWithPassword({ email, password });
