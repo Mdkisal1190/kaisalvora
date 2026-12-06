@@ -29,14 +29,8 @@
     const {createClient}=await import("https://esm.sh/@supabase/supabase-js@2");
     if(typeof createClient!=="function")throw new Error("Supabase createClient export was not found.");
     window.supabase={createClient};
-    await new Promise((resolve,reject)=>{
-      const script=document.createElement("script");
-      script.src="admin.js?v=20261206-earlylogin1";
-      script.onload=resolve;
-      script.onerror=()=>reject(new Error("Owner login code could not be downloaded."));
-      document.body.appendChild(script);
-    });
-    if(!form.dataset.handlerReady)throw new Error("Owner login code loaded but did not initialize.");
+    await import("./admin.js?v=20261206-moduleboot1");
+    if(!form.dataset.handlerReady)throw new Error("Admin module ran, but the login handler was not attached.");
     if(message)message.textContent="";
     if(button)button.disabled=false;
   }catch(error){
