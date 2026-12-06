@@ -15,6 +15,7 @@
 <div id="result" class="screen hidden"><div class="panel"><div class="eyebrow" id="resultTag">STAGE CLEAR</div><h1 id="resultTitle">RIDE COMPLETE</h1><p id="resultText"></p><div class="stats"><div class="stat">SCORE <b id="finalScore">0</b></div><div class="stat">NEXT STAGE <b id="nextStage">2</b></div></div><div class="actions" id="resultActions"></div></div></div>
 <script type="module">
 import * as THREE from 'three';
+import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
 const $=id=>document.getElementById(id);
 let saved={level:1,best:0};try{saved=Object.assign(saved,JSON.parse(localStorage.getItem('kv_moto3d_progress')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('kv_moto3d_progress',JSON.stringify(saved))}catch(e){}};
@@ -42,25 +43,68 @@ for(let x of [-.52,.52]){tube(root,[x*.65,1.1,-1.1],[x*.85,2.0,-1.2],.045,chrome
 for(let x of [-1,1]){tube(root,[x*.28,1.7,-.75],[x*.55,2.35,-1.05],.025,chrome);let mirror=new THREE.Mesh(new THREE.SphereGeometry(.11,16,10),black);mirror.scale.set(1,.55,.45);mirror.position.set(x*.55,2.36,-1.05);root.add(mirror);tube(root,[x*.35,.82,.65],[x*.65,.78,1.25],.045,chrome)}
 cyl(root,.11,.14,1.05,chrome,.37,.83,.72,Math.PI/2);cyl(root,.16,.16,.15,black,.37,.83,.18,Math.PI/2);
 box(root,.17,.12,.1,glow,0,1.62,-1.39);box(root,.2,.12,.08,tailGlow,0,1.72,1.65);
+// Keep the rider as a separate group while the placeholder bike is replaced by a textured model.
+let riderGroup=new THREE.Group();riderGroup.add(riderGroup);
 // Seated rider: helmet, jacket, riding trousers, gloves and boots
 const riderJacket=mat('#172b43',.18,.62),pants=mat('#111820',.08,.8),boots=mat('#090d12',.25,.6),skin=mat('#9b694e',0,.8),helmetMat=mat('#101820',.72,.18),visor=new THREE.MeshPhysicalMaterial({color:'#5e9aaa',metalness:.65,roughness:.12,transparent:true,opacity:.82});
-let pelvis=new THREE.Mesh(new THREE.SphereGeometry(.32,20,16),pants);pelvis.scale.set(1,.72,1.15);pelvis.position.set(0,1.91,.55);root.add(pelvis);
-let torso=new THREE.Mesh(new THREE.SphereGeometry(1,24,18),riderJacket);torso.scale.set(.39,.58,.32);torso.position.set(0,2.32,-.02);torso.rotation.x=-.42;root.add(torso);
-let neck=new THREE.Mesh(new THREE.CylinderGeometry(.12,.14,.2,16),skin);neck.position.set(0,2.72,-.34);root.add(neck);
-let head=new THREE.Mesh(new THREE.SphereGeometry(.29,24,18),helmetMat);head.scale.set(1,1.08,1.08);head.position.set(0,2.98,-.42);root.add(head);
-let visorMesh=new THREE.Mesh(new THREE.SphereGeometry(.235,20,14),visor);visorMesh.scale.set(1,.58,.42);visorMesh.position.set(0,3.0,-.64);root.add(visorMesh);
+let pelvis=new THREE.Mesh(new THREE.SphereGeometry(.32,20,16),pants);pelvis.scale.set(1,.72,1.15);pelvis.position.set(0,1.91,.55);riderGroup.add(pelvis);
+let torso=new THREE.Mesh(new THREE.SphereGeometry(1,24,18),riderJacket);torso.scale.set(.39,.58,.32);torso.position.set(0,2.32,-.02);torso.rotation.x=-.42;riderGroup.add(torso);
+let neck=new THREE.Mesh(new THREE.CylinderGeometry(.12,.14,.2,16),skin);neck.position.set(0,2.72,-.34);riderGroup.add(neck);
+let head=new THREE.Mesh(new THREE.SphereGeometry(.29,24,18),helmetMat);head.scale.set(1,1.08,1.08);head.position.set(0,2.98,-.42);riderGroup.add(head);
+let visorMesh=new THREE.Mesh(new THREE.SphereGeometry(.235,20,14),visor);visorMesh.scale.set(1,.58,.42);visorMesh.position.set(0,3.0,-.64);riderGroup.add(visorMesh);
 for(let side of [-1,1]){
  const x=side;
  // Arms reach forward to the handlebars
- tube(root,[x*.31,2.57,-.18],[x*.43,2.34,-.62],.115,riderJacket);
- tube(root,[x*.43,2.34,-.62],[x*.48,2.02,-1.13],.085,riderJacket);
- let glove=new THREE.Mesh(new THREE.SphereGeometry(.105,14,12),black);glove.position.set(x*.48,2.0,-1.16);root.add(glove);
+ tube(riderGroup,[x*.31,2.57,-.18],[x*.43,2.34,-.62],.115,riderJacket);
+ tube(riderGroup,[x*.43,2.34,-.62],[x*.48,2.02,-1.13],.085,riderJacket);
+ let glove=new THREE.Mesh(new THREE.SphereGeometry(.105,14,12),black);glove.position.set(x*.48,2.0,-1.16);riderGroup.add(glove);
  // Bent legs grip the tank and rest on the foot pegs
- tube(root,[x*.22,1.92,.52],[x*.39,1.42,.24],.15,pants);
- tube(root,[x*.39,1.42,.24],[x*.32,.91,.58],.105,pants);
- let boot=new THREE.Mesh(new THREE.BoxGeometry(.2,.16,.38),boots);boot.position.set(x*.32,.84,.42);boot.rotation.x=-.12;root.add(boot);
+ tube(riderGroup,[x*.22,1.92,.52],[x*.39,1.42,.24],.15,pants);
+ tube(riderGroup,[x*.39,1.42,.24],[x*.32,.91,.58],.105,pants);
+ let boot=new THREE.Mesh(new THREE.BoxGeometry(.2,.16,.38),boots);boot.position.set(x*.32,.84,.42);boot.rotation.x=-.12;riderGroup.add(boot);
 }
-return root}
+root.userData.riderGroup=riderGroup;root.children.forEach(ch=>{if(ch!==riderGroup)ch.visible=false});riderGroup.scale.setScalar(.5);riderGroup.position.y=.2;return root}
+
+// High-detail CC0 vehicle assets. If the external asset host is unavailable, the
+// original local fallback models remain available so the game still starts.
+const realAssetLoader=new GLTFLoader();
+const realVehicleTemplates={bike:null,car:null,bus:null};
+function loadRealVehicle(url,onReady){realAssetLoader.load(url,g=>{const model=g.scene;model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material.needsUpdate=true}}});onReady(model)},undefined,e=>console.warn('Vehicle asset unavailable:',url,e));}
+function upgradeTrafficModels(){
+  for(const item of traffic){
+    const template=item.type==='bus'?realVehicleTemplates.bus:realVehicleTemplates.car;
+    if(!template)continue;
+    const model=template.clone(true);
+    const scale=item.type==='bus'?2.55:1.72;
+    model.scale.setScalar(scale);
+    model.rotation.y=Math.PI;
+    model.position.y=0;
+    item.mesh.clear();
+    item.mesh.add(model);
+    item.realModel=true;
+  }
+}
+function loadRealModels(){
+  loadRealVehicle('https://cdn.mint.gg/owned-artifacts/1a489ccf8bd4dc23a1dadc56c7fd313bb452816738e3024137ea7582ff85206e',model=>{
+    realVehicleTemplates.bike=model;
+    if(bike){
+      const rider=bike.userData.riderGroup;
+      const real=model.clone(true);
+      real.scale.setScalar(1.08);
+      real.rotation.y=Math.PI;
+      real.position.set(0,0,0);
+      bike.add(real);
+      if(rider)rider.visible=true;
+    }
+  });
+  loadRealVehicle('https://cdn.mint.gg/owned-artifacts/e1abdab64e53ea7f90b5c41fb6191808d52dc9de699fd21f4e2c08f5d30b0d3d',model=>{
+    realVehicleTemplates.car=model;upgradeTrafficModels();
+  });
+  loadRealVehicle('https://cdn.mint.gg/owned-artifacts/05cdcc2b11ef48de81d0dc95e4f0622358134f40f17f979f15036b4abaa3ead5',model=>{
+    realVehicleTemplates.bus=model;upgradeTrafficModels();
+  });
+}
+
 function makeWorld(){scene=new THREE.Scene();scene.background=new THREE.Color('#8295a5');scene.fog=new THREE.Fog('#8295a5',35,145);camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,250);camera.position.set(0,6.1,13.5);camera.lookAt(0,1.2,-8);
 renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;$('game').prepend(renderer.domElement);
 scene.add(new THREE.HemisphereLight('#d9e9ff','#29303a',2.0));let sun=new THREE.DirectionalLight('#fff0d8',2.7);sun.position.set(-12,25,8);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
@@ -117,7 +161,7 @@ for(let side of [-1,1])for(let i=0;i<16;i++){
  scene.add(g);buildings.push(g);
 }
 for(let i=0;i<8;i++){let z=-i*27-8;for(let side of [-1,1]){let pole=box(scene,.13,5,.13,chrome,side*7,2.5,z);tube(scene,[side*7,4.8,z],[side*5.8,4.8,z],.07,chrome);let lamp=new THREE.Mesh(new THREE.BoxGeometry(.6,.12,.4),glow);lamp.position.set(side*5.8,4.7,z);scene.add(lamp);lights.push(lamp)}}
-for(let i=0;i<12;i++)spawnPedestrian(-i*18-8);bike=buildBike();for(let i=0;i<4;i++)spawnTraffic(-35-i*38);window.addEventListener('resize',resize)}
+for(let i=0;i<12;i++)spawnPedestrian(-i*18-8);bike=buildBike();for(let i=0;i<4;i++)spawnTraffic(-35-i*38);loadRealModels();window.addEventListener('resize',resize)}
 function spawnTraffic(z=-100){
  let group=new THREE.Group(),r=Math.random(),type=r>.82?'bus':r>.64?'truck':'car';
  let W=type==='car'?1.72:2.25,D=type==='bus'?5.6:type==='truck'?5.0:3.55;
@@ -157,7 +201,7 @@ function spawnTraffic(z=-100){
   for(let x of [-1,1]){box(group,.2,.28,.08,lamp,x*(W*.39),.95,D*.49);box(group,.12,.42,.12,chrome,x*(W*.53),1.3,-D*.18)}
  }
  box(group,W*.5,.09,.045,plate,0,.72,D*.54);
- group.position.set(laneX[Math.floor(Math.random()*3)],0,z);scene.add(group);traffic.push({mesh:group,lane:laneX.indexOf(group.position.x),passed:false});
+ group.position.set(laneX[Math.floor(Math.random()*3)],0,z);scene.add(group);traffic.push({mesh:group,lane:laneX.indexOf(group.position.x),passed:false,type});
 }
 function spawnPedestrian(z=-80){
  let g=new THREE.Group(),shirt=mat(['#315b85','#9b4939','#d2c9ae','#334d42'][Math.floor(Math.random()*4)],0,.82),trousers=mat('#252a2e',0,.9),skinMat=mat('#95694e',0,.85);
