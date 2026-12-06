@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090b18"><title>Owner Control Center — KAISALVORA</title><link rel="stylesheet" href="style.css?v=20261206-owner1"><script>
-(async function(){
+window.__adminReady=(async function(){
   const load = src => new Promise((resolve,reject)=>{
     const s=document.createElement("script"); s.src=src;
     s.onload=resolve; s.onerror=()=>reject(new Error("Could not load "+src));
@@ -9,20 +9,30 @@
   try {
     try { await load("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"); }
     catch(e) { await load("https://unpkg.com/@supabase/supabase-js@2"); }
-    await load("admin.js?v=20261206-cdnfallback1");
+    if(!window.supabase||typeof window.supabase.createClient!=="function") throw new Error("Supabase library did not initialize.");
+    await load("admin.js?v=20261206-readywait2");
+    if(!document.getElementById("loginForm").dataset.handlerReady) throw new Error("Admin login handler did not initialize.");
   } catch(e) {
-    const showError=()=>{const m=document.getElementById("loginMessage"); if(m)m.textContent="Login system could not load. Internet/CDN connection issue. Refresh and try again.";};
-    if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",showError);else showError();
+    const m=document.getElementById("loginMessage");
+    if(m)m.textContent="Login system load nahi hua: "+(e.message||"Internet/CDN issue")+". Refresh karke try karein.";
+    throw e;
   }
 })();
-</script><script>
-document.addEventListener("submit",function(e){
-  if(e.target&&e.target.id==="loginForm"){
-    e.preventDefault();
-    if(!e.target.dataset.handlerReady){
-      const m=document.getElementById("loginMessage");
-      if(m)m.textContent="Login script abhi load nahi hua. Internet connection check karke page refresh karein.";
-    }
+document.addEventListener("submit",async function(e){
+  const form=e.target;
+  if(!form||form.id!=="loginForm"||form.dataset.handlerReady)return;
+  e.preventDefault();
+  const button=document.getElementById("loginButton"),message=document.getElementById("loginMessage");
+  if(button)button.disabled=true;
+  if(message)message.textContent="Login system load ho raha hai… ek pal rukhein.";
+  try {
+    await window.__adminReady;
+    if(!form.dataset.handlerReady) throw new Error("Login handler ready nahi hua.");
+    if(button)button.disabled=false;
+    form.requestSubmit();
+  } catch(err) {
+    if(message)message.textContent="Login system load nahi hua: "+(err.message||"Internet/CDN issue")+". Page refresh karein.";
+    if(button)button.disabled=false;
   }
 },true);
 </script></head>
